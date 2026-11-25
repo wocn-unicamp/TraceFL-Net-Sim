@@ -1,0 +1,24 @@
+{
+  "dataset": "shakespeare",
+  "model": "shifted_lognormal",
+  "beta": 0.6,
+  "source": "sys_metrics_shakespeare_minibatch_c_20_mb_0.6.csv",
+  "n": 1200,
+  "w": [
+    1.0
+  ],
+  "mu_log": [
+    21.684115081778252
+  ],
+  "sigma_log": [
+    1.417188486964718
+  ],
+  "loc": 288839179.1222438,
+  "upper_trunc": 24500316020.0,
+  "upper_rule": "observed maximum of the fitted trace",
+  "fit_method": "scipy.stats.lognorm.fit (3-parameter MLE)",
+  "ks": 0.08046310596142414,
+  "ks_truncated": 0.12474431740141301,
+  "tail_mass_above_U": 0.05812620993555773,
+  "emp_mean": 5932160262.9
+}
