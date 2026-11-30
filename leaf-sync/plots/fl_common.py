@@ -38,6 +38,9 @@ SYS_COLS = ["client_id", "round_number", "hierarchy", "num_samples", "set",
 MODEL_BYTES = {"femnist": 26_414_840,      # CNN, 62 output classes, 6,603,710 params
                "shakespeare": 3_271_488}   # 2x256 LSTM, vocab 80, 817,872 params
 BETAS = [1.0, 0.9, 0.8, 0.6, 0.5, 0.4, 0.2]
+# Target accuracy (%) of Tables 5-6, drawn as the dotted line of Figs. 9-10 (scripts 5 and 7).
+# Change it here and rerun 5_ and 7_ so that the figures and the tables use the same target.
+TARGETS = {"femnist": 65, "shakespeare": 45}
 FIT_CLIENTS = {"femnist": {1.0: 50, "minibatch": 20},      # traces used to fit Table 3
                "shakespeare": {1.0: 20, "minibatch": 20}}  # traces used to fit Table 2
 

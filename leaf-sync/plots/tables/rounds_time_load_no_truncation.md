@@ -2,6 +2,9 @@
 
 |   target_pct |   clients |   beta |   rounds |   round_duration_s | total_time         |   avg_load_mbps | last_eval        | stat_file                                                     |
 |-------------:|----------:|-------:|---------:|-------------------:|:-------------------|----------------:|:-----------------|:--------------------------------------------------------------|
+|           65 |         3 |    1   |      nan |               1.69 | not reached in 500 |          374.41 | round 500: 47.4% | ../results_backup/stat/stat_metrics_fedavg_c_3_e_1.csv        |
+|           65 |         5 |    1   |      nan |               2.05 | not reached in 500 |          514.76 | round 500: 53.0% | ../results_backup/stat/stat_metrics_fedavg_c_5_e_1.csv        |
+|           65 |        10 |    1   |      nan |               2.56 | not reached in 500 |          825.99 | round 500: 59.0% | ../results_backup/stat/stat_metrics_fedavg_c_10_e_1.csv       |
 |           65 |        20 |    1   |      380 |               3.06 | 19m 22s            |         1382.3  | round 500: 67.2% | ../results_backup/stat/stat_metrics_fedavg_c_20_e_1.csv       |
 |           65 |        30 |    1   |      320 |               3.34 | 17m 48s            |         1899.56 | round 500: 69.4% | ../results_backup/stat/stat_metrics_fedavg_c_30_e_1.csv       |
 |           65 |        50 |    1   |      280 |               3.69 | 17m 13s            |         2863.32 | round 500: 71.9% | ../results_backup/stat/stat_metrics_fedavg_c_50_e_1.csv       |
@@ -14,15 +17,21 @@
 
 *Computation-only estimates: round duration = expected completion time of the slowest client (Monte Carlo, n=1000000, bimodal capacity profile, Amdahl speed-up with 4 cores, truncation rule: none); communication delay over the shared link is not included.*
 
-## Table 6 - LSTM (40%)
+## Table 6 - LSTM (45%)
 
-|   target_pct |   clients |   beta |   rounds |   round_duration_s | total_time   |   avg_load_mbps |
-|-------------:|----------:|-------:|---------:|-------------------:|:-------------|----------------:|
-|           40 |         5 |    1   |       10 |              39.07 | 6m 31s       |            3.35 |
-|           40 |        10 |    1   |       12 |              60.91 | 12m 11s      |            4.3  |
-|           40 |        20 |    1   |        8 |              92.07 | 12m 17s      |            5.69 |
-|           40 |        10 |    0.2 |       42 |              11.75 | 8m 13s       |           22.28 |
-|           40 |        10 |    0.5 |       20 |              30.62 | 10m 12s      |            8.55 |
-|           40 |        10 |    0.8 |       12 |              49.03 | 9m 48s       |            5.34 |
+|   target_pct |   clients |   beta |   rounds |   round_duration_s | total_time        |   avg_load_mbps | last_eval       | stat_file                                                                 |
+|-------------:|----------:|-------:|---------:|-------------------:|:------------------|----------------:|:----------------|:--------------------------------------------------------------------------|
+|           45 |         3 |    1   |      nan |              27.44 | not reached in 50 |            2.86 | round 50: 33.5% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_3_e_1.csv        |
+|           45 |         4 |    1   |      nan |              33.54 | not reached in 50 |            3.12 | round 50: 38.5% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_4_e_1.csv        |
+|           45 |         5 |    1   |      nan |              39.07 | not reached in 50 |            3.35 | round 50: 42.6% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_5_e_1.csv        |
+|           45 |         8 |    1   |       16 |              52.99 | 14m 8s            |            3.95 | round 50: 44.5% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_8_e_1.csv        |
+|           45 |        10 |    1   |       18 |              60.91 | 18m 16s           |            4.3  | round 50: 45.1% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_10_e_1.csv       |
+|           45 |        20 |    1   |       12 |              92.07 | 18m 25s           |            5.69 | round 50: 51.7% | ../results_backup/stat/stat_metrics_shakespeare_fedavg_c_20_e_1.csv       |
+|           45 |        10 |    0.9 |       16 |              54.59 | 14m 33s           |            4.79 | round 50: 44.0% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.9.csv |
+|           45 |        10 |    0.8 |       16 |              49.03 | 13m 5s            |            5.34 | round 50: 44.4% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.8.csv |
+|           45 |        10 |    0.6 |       36 |              36.63 | 21m 59s           |            7.14 | round 50: 46.0% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.6.csv |
+|           45 |        10 |    0.5 |       32 |              30.62 | 16m 20s           |            8.55 | round 50: 44.9% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.5.csv |
+|           45 |        10 |    0.4 |      nan |              24.11 | not reached in 50 |           10.85 | round 50: 42.8% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.4.csv |
+|           45 |        10 |    0.2 |      nan |              11.75 | not reached in 50 |           22.28 | round 50: 40.7% | ../results_backup/stat/stat_metrics_shakespeare_minibatch_c_10_mb_0.2.csv |
 
 *Computation-only estimates: round duration = expected completion time of the slowest client (Monte Carlo, n=1000000, bimodal capacity profile, Amdahl speed-up with 4 cores, truncation rule: none); communication delay over the shared link is not included.*

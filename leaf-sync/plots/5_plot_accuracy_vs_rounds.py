@@ -11,7 +11,8 @@ Replaces jisa1_plot_acc_loss_vs_rounds_final.py.
 
 Stat files are searched in fl_common.STAT_DIRS (results_backup/stat first) or in
 --stat-dir.  The file used for every curve is printed, so the provenance of each
-figure is explicit.  A dotted line marks the target accuracy of Tables 5-6.
+figure is explicit.  A dotted line marks the target accuracy of Tables 5-6
+(fl_common.TARGETS: 65 % CNN, 45 % LSTM; --cnn-target / --lstm-target override it).
 """
 import argparse
 import os
@@ -25,15 +26,15 @@ BETAS_MB = [0.9, 0.8, 0.6, 0.5, 0.4, 0.2]
 GROUPS = [
     # name, dataset, [(beta, clients, label)], xlim, ylim, xstep, ystep, target
     ("cnn_fedavg_clients", "femnist", [(1.0, c, f"{c} Clients") for c in (50, 30, 20, 10, 5, 3)],
-     (20, 500), (5, 80), 100, 10, 65),
+     (20, 500), (5, 80), 100, 10, fc.TARGETS["femnist"]),
     ("cnn_minibatch_c20", "femnist", [(b, 20, f"Minibatch = {b}") for b in BETAS_MB],
-     (20, 500), (5, 80), 100, 10, 65),
+     (20, 500), (5, 80), 100, 10, fc.TARGETS["femnist"]),
     ("cnn_minibatch_c30", "femnist", [(b, 30, f"Minibatch = {b}") for b in BETAS_MB],
-     (20, 500), (5, 80), 100, 10, 65),
+     (20, 500), (5, 80), 100, 10, fc.TARGETS["femnist"]),
     ("lstm_fedavg_clients", "shakespeare", [(1.0, c, f"{c} Clients") for c in (3, 4, 5, 8, 10, 20)],
-     (0, 50), (15, 55), 5, 5, 40),
+     (0, 50), (15, 55), 5, 5, fc.TARGETS["shakespeare"]),
     ("lstm_minibatch_c10", "shakespeare", [(b, 10, f"Minibatch = {b}") for b in BETAS_MB],
-     (0, 50), (15, 55), 5, 5, 40),
+     (0, 50), (15, 55), 5, 5, fc.TARGETS["shakespeare"]),
 ]
 
 plt.rcParams.update({"font.size": 12, "axes.titlesize": 14, "axes.labelsize": 13,
@@ -44,11 +45,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stat-dir", action="append", help="directory with stat_metrics_*.csv (repeatable)")
     ap.add_argument("--no-target-line", action="store_true")
+    ap.add_argument("--cnn-target", type=float, default=None,
+                    help="dotted line of Fig. 9 (default: fl_common.TARGETS)")
+    ap.add_argument("--lstm-target", type=float, default=None,
+                    help="dotted line of Fig. 10 (default: fl_common.TARGETS)")
     a = ap.parse_args()
     dirs = a.stat_dir or fc.STAT_DIRS
     fc.ensure_dir(fc.FIG_DIR)
 
     for name, ds, curves, xlim, ylim, xs, ys, target in GROUPS:
+        override = {"femnist": a.cnn_target, "shakespeare": a.lstm_target}.get(ds)
+        if override is not None:
+            target = override
         fig, ax = plt.subplots(figsize=(7, 6))
         n = 0
         print(f"\n== {name}")

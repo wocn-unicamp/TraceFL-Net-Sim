@@ -24,7 +24,7 @@ Cada paso se puede ejecutar también por separado, por ejemplo `python3 3_plot_d
 | 4 | `4_plot_cnn_mixture_components.py` | Muestra la distribución empírica del CNN (β = 1.0) y las tres componentes de la mezcla, numeradas por μ creciente como en la Tabla 3 | `params/cnn_beta_1.0.json` y traza | `figures/paper/cnn_demand_empirical.png`, `figures/paper/cnn_demand_mixture.png` | Fig. 6 |
 | 5 | `5_plot_accuracy_vs_rounds.py` | Dibuja la exactitud de test frente a las rondas, variando el número de clientes y el mini-batch, con una línea en la exactitud objetivo | `stat_metrics_*.csv` (ver "Origen de los datos") | `figures/paper/cnn_fedavg_clients.png`, `cnn_minibatch_c20.png`, `cnn_minibatch_c30.png`, `lstm_fedavg_clients.png`, `lstm_minibatch_c10.png` | Figs. 9 y 10 |
 | 6 | `6_monte_carlo_capacity_profiles.py` | Monte Carlo del CNN (β = 1.0, 20 clientes) para cada perfil de capacidad: capacidad efectiva, tiempo de cómputo de los clientes y carga ofrecida | `params/cnn_beta_1.0.json` | `figures/paper/monte_carlo/{capacity,time,load}_<perfil>.png`, `tables/monte_carlo_summary.csv` | Figs. 16–19 (perfiles dirac, bimodal, gaussian y lognormal) |
-| 7 | `7_rounds_time_load_to_target.py` | Calcula las rondas necesarias para la exactitud objetivo, la duración media de ronda, el tiempo total y la carga ofrecida media. Con `--trunc-rule` hace la sensibilidad al truncamiento | `stat_metrics_*.csv` y `params/` | `tables/cnn_rounds_time_load.csv`, `tables/lstm_rounds_time_load.csv`, `tables/rounds_time_load.md` (y las variantes `_clip` y `_no_truncation`) | Tablas 5 y 6 |
+| 7 | `7_rounds_time_load_to_target.py` | Para **todas** las configuraciones de las Figs. 9 y 10 (las que no llegan al objetivo salen con «--» y su exactitud final), calcula las rondas necesarias para la exactitud objetivo, la duración media de ronda, el tiempo total y la carga ofrecida media. Con `--trunc-rule` hace la sensibilidad al truncamiento | `stat_metrics_*.csv` y `params/` | `tables/cnn_rounds_time_load.csv`, `tables/lstm_rounds_time_load.csv`, `tables/rounds_time_load.md`, `tables/rounds_time_load_tables.tex` (filas LaTeX de las dos tablas) y las variantes `_clip` y `_no_truncation` | Tablas 5 y 6 |
 | 8 | `8_check_consistency.py` | Comprueba que estén todos los modelos, que el Monte Carlo use Amdahl, y que el perfil bimodal del paso 6 y la fila de 20 clientes y β = 1.0 de la tabla del CNN den la misma duración de ronda y la misma carga. También imprime los valores que cita el texto | `params/` y `tables/` | Pantalla; termina con error si algo falla | Punto 2 del revisor |
 | — | `fl_common.py` | Módulo compartido; no se ejecuta solo. Contiene las rutas, los tamaños de modelo, las distribuciones, el muestreo con truncamiento, los perfiles de capacidad y la ley de Amdahl | — | — | — |
 
@@ -40,6 +40,7 @@ Cada paso se puede ejecutar también por separado, por ejemplo `python3 3_plot_d
 - **`5_plot_accuracy_vs_rounds.py`:**
   - `--stat-dir DIR` usa otra carpeta de resultados de exactitud.
   - `--no-target-line` quita la línea de la exactitud objetivo.
+  - `--cnn-target` y `--lstm-target` cambian la línea punteada (por defecto, `fl_common.TARGETS`).
 - **`6_monte_carlo_capacity_profiles.py`:**
   - `--n` réplicas; por defecto 10^6.
   - `--clients 20`, `--beta 1.0`.
@@ -50,7 +51,10 @@ Cada paso se puede ejecutar también por separado, por ejemplo `python3 3_plot_d
 - **`7_rounds_time_load_to_target.py`:**
   - `--n` réplicas; por defecto 10^6, igual que en el artículo.
   - `--profile bimodal`, `--seed 2026`.
-  - `--cnn-minibatch-clients 20`, `--cnn-minibatch-betas` y `--cnn-max-round 500`.
+  - `--cnn-target` y `--lstm-target`: exactitud objetivo de las Tablas 5 y 6 (por defecto, `fl_common.TARGETS`: 65 % y 45 %).
+  - Escribe las Tablas 5 y 6 **completas** en LaTeX (leyenda, cabecera, filas y nota) en `tables/rounds_time_load_tables.tex`.
+  - CNN: `--cnn-clients 3 5 10 20 30 50`, `--cnn-minibatch-clients 20`, `--cnn-minibatch-betas 0.9 0.8 0.6 0.5 0.4 0.2` y `--cnn-max-round 500` (curvas de la Fig. 9).
+  - LSTM: `--lstm-clients 3 4 5 8 10 20`, `--lstm-minibatch-clients 10`, `--lstm-minibatch-betas 0.9 0.8 0.6 0.5 0.4 0.2` y `--lstm-max-round 50` (curvas de la Fig. 10).
   - `--stat-dir`.
   - `--trunc-rule {reject,clip,none}` y `--suffix`.
   - `--no-amdahl`.
@@ -68,6 +72,7 @@ Cada paso se puede ejecutar también por separado, por ejemplo `python3 3_plot_d
   - Para cada desplazamiento, una mezcla gaussiana de 3 componentes en el espacio logarítmico (`n_init=25`, `reg_covar=1e-3`), descartando componentes con σ < 0.02.
   - Se elige el desplazamiento que minimiza una pérdida compuesta sobre la CDF.
   - Los archivos `sys_metrics` de LEAF **no tienen cabecera**.
+- **Exactitud objetivo:** 65 % para el CNN y **45 %** para el LSTM (antes 40 %; cambio del 25/11/2026). Está en un solo sitio, `fl_common.TARGETS`, que usan la línea punteada de las Figs. 9 y 10 (paso 5) y las Tablas 5 y 6 (paso 7).
 - **Duración media de ronda** (pasos 6 y 7): E[max_i X_i / (C_i S_d)], es decir, el tiempo esperado del cliente más lento de una ronda síncrona.
   - Usa el perfil bimodal, el mismo de la simulación de red.
   - **Es solo cómputo: no incluye el retardo de comunicación.**
